@@ -304,7 +304,7 @@ body {
     min-width: 120px;
     text-transform: uppercase;
   }
-}
+
 
 .hero-copy {
   color: var(--muted);
@@ -502,6 +502,9 @@ textarea {
   background: var(--surface);
   color: var(--ink);
   border: 1px solid var(--line);
+}
+
+@keyframes pulseGlow {
   0% { transform: scale(0.9); opacity: 0.75; }
   50% { transform: scale(1.15); opacity: 0.3; }
   100% { transform: scale(0.9); opacity: 0.75; }
@@ -1445,6 +1448,7 @@ textarea {
     </main>
   </div>
 
+<script src="mockdata.js?v=20260329"></script>
 <script>
 // Check for token in URL (from Google OAuth callback)
 const urlParams = new URLSearchParams(window.location.search);
@@ -1456,29 +1460,12 @@ if (urlToken) {
 }
 
 const token = localStorage.getItem("clutchmate_token");
+const isDemo = token === "demo_token";
 
 if (!token) {
   console.warn("clutchmate_token missing in localStorage — redirecting to login");
   window.location.href = "login2.html";
 }
-
-// Resolve the backend origin for both Flask-served and local static-dev usage.
-const API_BASE_URL = (() => {
-  const configuredBaseUrl = window.localStorage.getItem("clutchmate_api_base_url");
-  if (configuredBaseUrl) {
-    return configuredBaseUrl.replace(/\/$/, "");
-  }
-
-  if (window.location.protocol === "http:" || window.location.protocol === "https:") {
-    const isLocalHost = ["localhost", "127.0.0.1"].includes(window.location.hostname);
-    if (isLocalHost && window.location.port && window.location.port !== "5000") {
-      return "https://clutchmate.onrender.com";
-    }
-    return window.location.origin;
-  }
-
-  return "https://clutchmate.onrender.com";
-})();
 
 // Global user data
 let userSubjects = [];
@@ -1528,11 +1515,156 @@ const demoDashboardData = {
   community_posts: [],
 };
 
+const demoCommunityPosts = [
+  {
+    id: 101,
+    title: 'Exam strategy for biology',
+    subject: 'Biology',
+    author_name: 'Demo Student',
+    created_at: '2026-03-28T14:30:00Z',
+    likes: 12,
+    content: 'Focus on cell division and plant tissues first, then review the past year’s questions for the exam.',
+    comments: [
+      { id: 201, author_name: 'Study Buddy', created_at: '2026-03-28T15:20:00Z', content: 'This helped me organize my revision, thanks!' }
+    ]
+  },
+  {
+    id: 102,
+    title: 'Best way to remember formulas',
+    subject: 'Mathematics',
+    author_name: 'Academic Ace',
+    created_at: '2026-03-27T18:10:00Z',
+    likes: 8,
+    content: 'I use flashcards for important formulas and solve a quick practice question every morning.',
+    comments: [
+      { id: 202, author_name: 'Demo Student', created_at: '2026-03-27T19:05:00Z', content: 'Nice, I will try this tomorrow.' }
+    ]
+  }
+];
+
+const demoKnowledgeMap = {
+  map_image: '',
+  subjects: ['Mathematics', 'Biology', 'English'],
+  node_count: 22,
+  edge_count: 36
+};
+
+const demoRecommendations = [
+  { title: '5 Tips to Memorize Chemistry Formulas', url: 'https://example.com/demo-chemistry' },
+  { title: 'How to Master Quadratic Equations', url: 'https://example.com/demo-math' },
+  { title: 'Study Routine for Final Exams', url: 'https://example.com/demo-study' }
+];
+
+const demoTimetableEntries = [
+  { id: 1, day: 'Monday', start_time: '08:00', end_time: '09:00', title: 'Math practice', subject: 'Mathematics', category: 'Study', notes: 'Review quadratic equations and problem sets.' },
+  { id: 2, day: 'Wednesday', start_time: '14:00', end_time: '15:00', title: 'Biology review', subject: 'Biology', category: 'Study', notes: 'Read plant cell structure and make flashcards.' }
+];
+
+const demoStudyMaterials = [
+  { id: 1, title: 'Chemistry revision notes', description: 'Organic compounds summary', subject: 'Biology', type: 'notes', date: '2026-03-17', file_url: '' }
+];
+
+const demoProfileData = {
+  name: 'Demo Student',
+  username: 'demostudent',
+  email: 'demo.student@example.com',
+  grade_class: '10th Grade',
+  subjects: ['Mathematics', 'Biology', 'English'],
+  goals: { targetGrade: 92, examDate: '2026-04-10', dailyStudyHours: 3 },
+  current_grades: { Mathematics: 88, Biology: 91, English: 85 }
+};
+
+const demoWellnessState = {
+  today_mood: 'good',
+  state_label: 'On track',
+  mood_counts: { good: 3, okay: 1, stressed: 0, overwhelmed: 0 },
+  consistency_score: 82,
+  mood_history: [
+    { id: 1, mood: 'good', created_at: '2026-03-27T08:30:00Z', sleep_hours: 7, note: 'Felt focused after review session.' },
+    { id: 2, mood: 'okay', created_at: '2026-03-26T08:15:00Z', sleep_hours: 6, note: 'A bit tired but kept studying.' }
+  ],
+  weekly_reflection_prompt: 'What was your best study win this week?',
+  reflection: { stressors: 'Too much homework load', wins: 'Completed a full mock exam and reviewed answers' }
+};
+
+const mockData = window.CLUTCHMATE_MOCK_DATA || {};
+Object.assign(demoDashboardData, mockData.dashboardData || {});
+demoCommunityPosts.splice(0, demoCommunityPosts.length, ...(mockData.communityPosts || demoCommunityPosts));
+Object.assign(demoKnowledgeMap, mockData.knowledgeMap || {});
+demoRecommendations.splice(0, demoRecommendations.length, ...(mockData.recommendations || demoRecommendations));
+demoTimetableEntries.splice(0, demoTimetableEntries.length, ...(mockData.timetableEntries || demoTimetableEntries));
+demoStudyMaterials.splice(0, demoStudyMaterials.length, ...(mockData.studyMaterials || demoStudyMaterials));
+Object.assign(demoProfileData, mockData.profileData || {});
+Object.assign(demoWellnessState, mockData.wellnessState || {});
+
+function getDemoStorage(key, fallback) {
+  try {
+    return JSON.parse(localStorage.getItem(key) || JSON.stringify(fallback));
+  } catch (error) {
+    return fallback;
+  }
+}
+
+function setDemoStorage(key, value) {
+  localStorage.setItem(key, JSON.stringify(value));
+}
+
+function getDemoAssignments() {
+  return getDemoStorage('demo_assignments', demoDashboardData.assignments);
+}
+
+function saveDemoAssignments(assignments) {
+  setDemoStorage('demo_assignments', assignments);
+}
+
+function getDemoCommunityPosts() {
+  return getDemoStorage('demo_community_posts', demoCommunityPosts);
+}
+
+function saveDemoCommunityPosts(posts) {
+  setDemoStorage('demo_community_posts', posts);
+}
+
+function getDemoTimetableEntries() {
+  return getDemoStorage('demo_timetable_entries', demoTimetableEntries);
+}
+
+function saveDemoTimetableEntries(entries) {
+  setDemoStorage('demo_timetable_entries', entries);
+}
+
+function getDemoStudyMaterials() {
+  return getDemoStorage('demo_study_materials', demoStudyMaterials);
+}
+
+function saveDemoStudyMaterials(materials) {
+  setDemoStorage('demo_study_materials', materials);
+}
+
+function getDemoProfile() {
+  return getDemoStorage('demo_profile', demoProfileData);
+}
+
+function saveDemoProfile(profile) {
+  setDemoStorage('demo_profile', profile);
+}
+
+function getDemoWellnessState() {
+  return getDemoStorage('demo_wellness', demoWellnessState);
+}
+
+function saveDemoWellnessState(state) {
+  setDemoStorage('demo_wellness', state);
+}
+
 function parseBoolean(value) {
   return value === true || (typeof value === 'string' && value.toLowerCase() === 'true');
 }
 
 async function fetchAssignmentsFromApi() {
+  if (isDemo) {
+    return getDemoAssignments();
+  }
   try {
     const response = await fetch(`${API_BASE_URL}/api/assignments`, {
       headers: { Authorization: `Bearer ${token}` }
@@ -1689,6 +1821,23 @@ async function startStudySession() {
     return;
   }
   
+  if (isDemo) {
+    currentSessionId = Date.now();
+    studyStartTime = new Date();
+    studyTimer = setInterval(updateStudyTimeDisplay, 1000);
+    const btn = document.getElementById("studyingBtn");
+    if (btn) {
+      btn.textContent = "Stop Studying";
+      btn.style.background = "linear-gradient(135deg, #ef4444, #dc2626)";
+    }
+    const timerDisplay = document.getElementById("studyTimerDisplay");
+    if (timerDisplay) {
+      timerDisplay.classList.remove("hidden");
+    }
+    closeSubjectModal();
+    return;
+  }
+
   try {
     const response = await fetch(`${API_BASE_URL}/api/study/start`, {
       method: 'POST',
@@ -1725,6 +1874,29 @@ async function startStudySession() {
 async function stopStudySession() {
   if (!currentSessionId) return;
   
+  if (isDemo) {
+    clearInterval(studyTimer);
+    studyTimer = null;
+    currentSessionId = null;
+
+    const btn = document.getElementById("studyingBtn");
+    if (btn) {
+      btn.textContent = "Start Studying";
+      btn.style.background = "linear-gradient(135deg, #2a9d8f, #22c55e)";
+    }
+
+    const timerDisplay = document.getElementById("studyTimerDisplay");
+    if (timerDisplay) {
+      timerDisplay.classList.add("hidden");
+    }
+
+    const elapsedMinutes = Math.floor((Date.now() - studyStartTime) / 60000);
+    todayStudyMinutes += elapsedMinutes;
+    updateStudyTimeDisplay();
+    loadDashboard();
+    return;
+  }
+
   try {
     const response = await fetch(`${API_BASE_URL}/api/study/stop`, {
       method: 'POST',
@@ -2106,6 +2278,10 @@ function resetTimetableForm() {
 
 async function fetchTimetableEntries() {
   try {
+    if (isDemo) {
+      renderTimetableEntries(getDemoTimetableEntries());
+      return;
+    }
     const response = await fetch(`${API_BASE_URL}/api/timetable`, {
       headers: { Authorization: `Bearer ${token}` }
     });
@@ -2176,6 +2352,7 @@ async function saveTimetableEntry() {
   const entryIdElement = byId('timetableId');
   const entryId = entryIdElement ? entryIdElement.value : null;
   const payload = {
+    id: entryId ? Number(entryId) : Date.now(),
     day: byId('timetableDay').value,
     start_time: byId('timetableStart').value,
     end_time: byId('timetableEnd').value,
@@ -2187,6 +2364,22 @@ async function saveTimetableEntry() {
 
   if (!payload.title) {
     alert('Please enter a title for this block.');
+    return;
+  }
+
+  if (isDemo) {
+    const entries = getDemoTimetableEntries();
+    if (entryId) {
+      const index = entries.findIndex((entry) => entry.id === payload.id);
+      if (index !== -1) {
+        entries[index] = payload;
+      }
+    } else {
+      entries.unshift(payload);
+    }
+    saveDemoTimetableEntries(entries);
+    resetTimetableForm();
+    fetchTimetableEntries();
     return;
   }
 
@@ -2216,6 +2409,12 @@ async function saveTimetableEntry() {
 
 async function deleteTimetableEntry(entryId) {
   if (!confirm('Remove this timetable block?')) return;
+  if (isDemo) {
+    const entries = getDemoTimetableEntries().filter((entry) => entry.id !== entryId);
+    saveDemoTimetableEntries(entries);
+    fetchTimetableEntries();
+    return;
+  }
   try {
     const response = await fetch(`${API_BASE_URL}/api/timetable/${entryId}`, {
       method: 'DELETE',
@@ -2231,12 +2430,16 @@ async function deleteTimetableEntry(entryId) {
 
 async function fetchArticleRecommendations(subject, topic) {
   try {
-    const query = new URLSearchParams({ subject: subject || '', topic: topic || '' }).toString();
-    const response = await fetch(`${API_BASE_URL}/api/recommendations/articles?${query}`, {
-      headers: { Authorization: `Bearer ${token}` }
-    });
-    if (!response.ok) throw new Error('Unable to load articles');
-    const { recommendations } = await response.json();
+    const recommendations = isDemo ? demoRecommendations : [];
+    if (!isDemo) {
+      const query = new URLSearchParams({ subject: subject || '', topic: topic || '' }).toString();
+      const response = await fetch(`${API_BASE_URL}/api/recommendations/articles?${query}`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      if (!response.ok) throw new Error('Unable to load articles');
+      const result = await response.json();
+      recommendations.splice(0, recommendations.length, ...(result.recommendations || []));
+    }
 
     byId('articleRecommendationsList').innerHTML = recommendations.length ? recommendations.map((item) => `
       <div class="task" style="padding: 14px;">
@@ -2301,78 +2504,52 @@ function renderPerformance(data) {
 }
 
 function renderKnowledge(data) {
-  // Fetch the actual knowledge map from API
-  fetch(`${API_BASE_URL}/api/knowledge-map`, {
-    headers: {
-      'Authorization': `Bearer ${token}`
-    }
-  })
-  .then(response => response.json())
-  .then(mapData => {
-    const mapImage = mapData.map_image || '';
-    const subjects = mapData.subjects || [];
-    const nodeCount = mapData.node_count || 0;
-    const edgeCount = mapData.edge_count || 0;
+  const mapData = data.knowledge_map || (isDemo ? demoKnowledgeMap : {});
+  const mapImage = mapData.map_image || '';
+  const subjects = mapData.subjects || [];
+  const nodeCount = mapData.node_count || 0;
+  const edgeCount = mapData.edge_count || 0;
 
-    byId("knowledge-content").innerHTML = `
-      ${card("Knowledge Map Visualization", `Personalized knowledge graph for: ${subjects.join(', ') || 'General Knowledge'}`, `
-        <div class="knowledge-map-container">
-          ${mapImage ? `<img src="${mapImage}" alt="Knowledge Map" style="max-width: 100%; height: auto; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1);" />` : '<p>No knowledge map available</p>'}
-          <div class="map-stats" style="margin-top: 15px; display: flex; gap: 20px; flex-wrap: wrap;">
-            <div class="stat-item"><strong>Nodes:</strong> ${nodeCount}</div>
-            <div class="stat-item"><strong>Connections:</strong> ${edgeCount}</div>
-            <div class="stat-item"><strong>Subjects:</strong> ${subjects.length}</div>
-          </div>
+  byId("knowledge-content").innerHTML = `
+    ${card("Knowledge Map Visualization", `Personalized knowledge graph for: ${subjects.join(', ') || 'General Knowledge'}`, `
+      <div class="knowledge-map-container">
+        ${mapImage ? `<img src="${mapImage}" alt="Knowledge Map" style="max-width: 100%; height: auto; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1);" />` : '<div style="padding:40px 0; color:var(--muted);">Demo knowledge map preview will appear here.</div>'}
+        <div class="map-stats" style="margin-top: 15px; display: flex; gap: 20px; flex-wrap: wrap;">
+          <div class="stat-item"><strong>Nodes:</strong> ${nodeCount}</div>
+          <div class="stat-item"><strong>Connections:</strong> ${edgeCount}</div>
+          <div class="stat-item"><strong>Subjects:</strong> ${subjects.length}</div>
         </div>
-      `)}
-      ${card("Knowledge Structure", "How concepts connect and build upon each other.", `
-        <div class="concept-hierarchy">
-          <div class="hierarchy-section">
-            <h4>Foundation Concepts</h4>
-            <ul>
-              <li>Basic principles and definitions</li>
-              <li>Fundamental laws and theories</li>
-              <li>Core terminology and notation</li>
-            </ul>
-          </div>
-          <div class="hierarchy-section">
-            <h4>Intermediate Concepts</h4>
-            <ul>
-              <li>Application of foundation knowledge</li>
-              <li>Problem-solving techniques</li>
-              <li>Integration of multiple ideas</li>
-            </ul>
-          </div>
-          <div class="hierarchy-section">
-            <h4>Advanced Concepts</h4>
-            <ul>
-              <li>Complex problem solving</li>
-              <li>Theoretical extensions</li>
-              <li>Real-world applications</li>
-            </ul>
-          </div>
+      </div>
+    `)}
+    ${card("Knowledge Structure", "How concepts connect and build upon each other.", `
+      <div class="concept-hierarchy">
+        <div class="hierarchy-section">
+          <h4>Foundation Concepts</h4>
+          <ul>
+            <li>Basic principles and definitions</li>
+            <li>Fundamental laws and theories</li>
+            <li>Core terminology and notation</li>
+          </ul>
         </div>
-      `)}
-    `;
-  })
-  .catch(error => {
-    console.error('Error fetching knowledge map:', error);
-    byId("knowledge-content").innerHTML = `
-      ${card("Knowledge Map", "Visual representation of your knowledge structure.", `
-        <div class="knowledge-map-container">
-          <p>Unable to load knowledge map. Please try again later.</p>
+        <div class="hierarchy-section">
+          <h4>Intermediate Concepts</h4>
+          <ul>
+            <li>Application of foundation knowledge</li>
+            <li>Problem-solving techniques</li>
+            <li>Integration of multiple ideas</li>
+          </ul>
         </div>
-      `)}
-      ${card("Concept Breakdown", "Deep dives into individual topics and their dependencies.", `
-        <ul>
-          <li>Mechanics and dynamics prerequisite for thermodynamics</li>
-          <li>Algebra foundation for calculus and physics</li>
-          <li>Cell biology essential for genetics and physiology</li>
-          <li>Bonding theory prerequisite for organic chemistry</li>
-        </ul>
-      `, "list-card")}
-    `;
-  });
+        <div class="hierarchy-section">
+          <h4>Advanced Concepts</h4>
+          <ul>
+            <li>Complex problem solving</li>
+            <li>Theoretical extensions</li>
+            <li>Real-world applications</li>
+          </ul>
+        </div>
+      </div>
+    `)}
+  `;
 }
 
 function renderTutor(data) {
@@ -2411,6 +2588,12 @@ function renderTutor(data) {
 
         byId("tutorOutput").textContent = "Thinking through the concept...";
         try {
+          if (isDemo) {
+            const answer = `Here is a demo explanation for: "${prompt}"\n\n- Start with the core definitions.\n- Break the problem into smaller steps.\n- Review examples and practice one similar question.`;
+            byId("tutorOutput").textContent = `${answer}\n\n[Demo AI tutor]`;
+            return;
+          }
+
           const response = await fetch(`${API_BASE_URL}/api/ai-tutor`, {
             method: "POST",
             headers: {
@@ -2486,6 +2669,24 @@ function renderPaperAnalyzer(data) {
 
       status.textContent = 'Uploading and analyzing the paper...';
       try {
+          if (isDemo) {
+          await new Promise((resolve) => setTimeout(resolve, 500));
+          const extractedText = 'Question 1: Calculate the force on a charged particle...\nQuestion 2: Describe photosynthesis in plant cells.';
+          const analysis = 'The paper shows a strong emphasis on conceptual physics and biology theory. Focus on formula application and definition clarity. Review key definitions and practice end-of-chapter questions.';
+          status.textContent = 'Analysis complete.';
+          resultBox.innerHTML = `
+            <div class="section-card" style="padding:18px;">
+              <h4>Extracted text</h4>
+              <pre style="white-space: pre-wrap; word-break: break-word; background: #f7f9ff; padding: 14px; border-radius: 14px; border: 1px solid rgba(23,32,51,0.08);">${escapeHtml(extractedText)}</pre>
+            </div>
+            <div class="section-card" style="padding:18px; margin-top:18px;">
+              <h4>Paper analysis</h4>
+              <p style="white-space: pre-wrap; line-height:1.65;">${escapeHtml(analysis)}</p>
+            </div>
+          `;
+          return;
+        }
+
         const response = await fetch(`${API_BASE_URL}/api/paper-analyzer/analyze`, {
           method: 'POST',
           headers: {
@@ -2524,10 +2725,11 @@ function renderPaperAnalyzer(data) {
 }
 
 function renderWeakness(data) {
-  const repeatedPatterns = data.weakness_intelligence.repeated_patterns || [];
-  const highRiskTopics = data.weakness_intelligence.high_risk_topics || [];
-  const targetedPlan = data.weakness_intelligence.targeted_plan || [];
-  const paperInsights = data.weakness_intelligence.paper_analysis_insights || [];
+  const weaknessData = data.weakness_intelligence || {};
+  const repeatedPatterns = weaknessData.repeated_patterns || [];
+  const highRiskTopics = weaknessData.high_risk_topics || [];
+  const targetedPlan = weaknessData.targeted_plan || [];
+  const paperInsights = weaknessData.paper_analysis_insights || [];
 
   byId("weakness-content").innerHTML = `
     ${card("Weakness Intelligence", "Repeated mistake patterns, likely future errors, and high-risk areas.", `
@@ -2552,7 +2754,9 @@ function renderWeakness(data) {
 }
 
 function renderProductivity(data) {
-  const roiBars = data.productivity_roi.time_per_subject.map((item) => `
+  const productivityRoi = data.productivity_roi || {};
+  const timePerSubject = productivityRoi.time_per_subject || [];
+  const roiBars = timePerSubject.map((item) => `
     <div class="bar-row">
       <div><strong>${item.subject}</strong> <span style="color:var(--muted);">${item.hours} hrs/week</span></div>
       <div class="bar-track"><div class="bar-fill" style="width:${Math.min(item.hours * 10, 100)}%"></div></div>
@@ -2587,9 +2791,9 @@ function renderProductivity(data) {
     `)}
     ${card("Optimization Suggestions", "Find where time is paying off and where it is leaking.", `
       <div class="metric-list">
-        ${metricItem("Best return", data.productivity_roi.best_return)}
-        ${metricItem("Inefficient area", data.productivity_roi.inefficient_area)}
-        ${metricItem("Optimization tip", data.productivity_roi.optimization_tip)}
+        ${metricItem("Best return", productivityRoi.best_return || 'Track one subject this week to see where effort pays off fastest.')}
+        ${metricItem("Inefficient area", productivityRoi.inefficient_area || 'No inefficient area identified yet.')}
+        ${metricItem("Optimization tip", productivityRoi.optimization_tip || 'Use shorter focused sessions and review what improved after each block.')}
       </div>
     `)}
   `;
@@ -2853,10 +3057,15 @@ function renderStudyMaterials(data) {
 
 async function renderCommunity(data = {}) {
   try {
-    const response = await fetch(`${API_BASE_URL}/api/community/posts`, {
-      headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' }
-    });
-    const posts = response.ok ? await response.json() : [];
+    let posts = [];
+    if (token === 'demo_token') {
+      posts = JSON.parse(localStorage.getItem('demo_community_posts') || JSON.stringify(demoCommunityPosts));
+    } else {
+      const response = await fetch(`${API_BASE_URL}/api/community/posts`, {
+        headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' }
+      });
+      posts = response.ok ? await response.json() : [];
+    }
 
     const communityPosts = posts.length ? posts.map((post) => `
       <div class="task" style="padding: 18px;">
@@ -2915,6 +3124,25 @@ async function submitCommunityPost() {
     return;
   }
 
+  if (token === 'demo_token') {
+    const posts = JSON.parse(localStorage.getItem('demo_community_posts') || JSON.stringify(demoCommunityPosts));
+    const newPost = {
+      id: Date.now(),
+      title,
+      subject: subject || 'General',
+      author_name: 'Demo Student',
+      created_at: new Date().toISOString(),
+      likes: 0,
+      content,
+      comments: []
+    };
+    localStorage.setItem('demo_community_posts', JSON.stringify([newPost, ...posts]));
+    byId('communityTitle').value = '';
+    byId('communityContent').value = '';
+    renderCommunity(userData);
+    return;
+  }
+
   try {
     const response = await fetch(`${API_BASE_URL}/api/community/posts`, {
       method: 'POST',
@@ -2932,7 +3160,7 @@ async function submitCommunityPost() {
 
     byId('communityTitle').value = '';
     byId('communityContent').value = '';
-    renderCommunity();
+    renderCommunity(userData);
   } catch (error) {
     alert(error.message || 'Unable to create community post.');
   }
@@ -2945,6 +3173,23 @@ async function submitCommunityComment(postId) {
   if (!content) {
     alert('Please enter a comment before posting.');
     return;
+  }
+
+  if (token === 'demo_token') {
+    const posts = JSON.parse(localStorage.getItem('demo_community_posts') || JSON.stringify(demoCommunityPosts));
+    const post = posts.find((item) => item.id === postId);
+    if (post) {
+      post.comments = post.comments || [];
+      post.comments.push({
+        id: Date.now(),
+        author_name: 'Demo Student',
+        created_at: new Date().toISOString(),
+        content
+      });
+      localStorage.setItem('demo_community_posts', JSON.stringify(posts));
+      renderCommunity(userData);
+      return;
+    }
   }
 
   try {
@@ -2962,13 +3207,24 @@ async function submitCommunityComment(postId) {
       throw new Error(result.error || 'Failed to post comment.');
     }
 
-    renderCommunity();
+    renderCommunity(userData);
   } catch (error) {
     alert(error.message || 'Unable to add comment.');
   }
 }
 
 async function likeCommunityPost(postId) {
+  if (token === 'demo_token') {
+    const posts = JSON.parse(localStorage.getItem('demo_community_posts') || JSON.stringify(demoCommunityPosts));
+    const post = posts.find((item) => item.id === postId);
+    if (post) {
+      post.likes = (post.likes || 0) + 1;
+      localStorage.setItem('demo_community_posts', JSON.stringify(posts));
+      renderCommunity(userData);
+      return;
+    }
+  }
+
   try {
     const response = await fetch(`${API_BASE_URL}/api/community/posts/${postId}/like`, {
       method: 'POST',
@@ -2983,7 +3239,7 @@ async function likeCommunityPost(postId) {
       throw new Error(result.error || 'Failed to like the post.');
     }
 
-    renderCommunity();
+    renderCommunity(userData);
   } catch (error) {
     alert(error.message || 'Unable to like post.');
   }
@@ -3061,73 +3317,6 @@ function toggleCommunityPanel(panelId) {
   });
 }
 
-async function renderCommunity(data = {}) {
-  try {
-    const response = await fetch(`${API_BASE_URL}/api/community/posts`, {
-      headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' }
-    });
-    const posts = response.ok ? await response.json() : [];
-    const totalComments = posts.reduce((sum, post) => sum + ((post.comments || []).length), 0);
-    const topSubjects = [...new Set(posts.map((post) => post.subject).filter(Boolean))].slice(0, 4);
-
-    const communityPosts = posts.length
-      ? posts.map((post) => renderCommunityPostCard(post)).join('')
-      : `
-        <div class="community-empty">
-          <strong style="display:block; margin-bottom:8px;">No posts yet</strong>
-          <span style="color:var(--muted);">Start with a study win, a question, or a resource recommendation.</span>
-        </div>
-      `;
-
-    byId('community-content').innerHTML = `
-      <div class="community-layout">
-        <div class="community-toolbar">
-          <div>
-            <h3 style="margin:0 0 6px 0;">Community Feed</h3>
-            <p style="margin:0; color:var(--muted);">The main feed now stays front and center while tools open only when you need them.</p>
-          </div>
-          <div class="community-toolbar-actions">
-            <button type="button" class="community-toggle" onclick="toggleCommunityPanel('communityCreatePanel')">Create post</button>
-            <button type="button" class="community-toggle" onclick="toggleCommunityPanel('communityInsightsPanel')">Insights</button>
-          </div>
-        </div>
-        <div id="communityCreatePanel" class="community-panel">
-          ${card('Start a Post', 'Write a quick update, ask a question, or share a resource with the group.', `
-            <div class="community-composer">
-              <input id="communityTitle" placeholder="Headline for your post" />
-              <textarea id="communityContent" placeholder="Share a study insight, ask for help, or post something useful for others..."></textarea>
-              <div class="community-composer-row">
-                <select id="communitySubject" style="max-width: 180px;">
-                  <option value="General">General</option>
-                  ${(data.subjects || []).filter(Boolean).map((subject) => `<option value="${subject}">${subject}</option>`).join('')}
-                </select>
-                <button type="button" class="community-submit" onclick="submitCommunityPost()">Post to feed</button>
-              </div>
-            </div>
-          `)}
-        </div>
-        <div id="communityInsightsPanel" class="community-panel">
-          ${card('Community Snapshot', 'A quick pulse check so the page feels more like a live network.', `
-            <div class="metric-list">
-              ${metricItem('Active posts', `${posts.length} in the feed`)}
-              ${metricItem('Replies shared', `${totalComments} total comments`)}
-              ${metricItem('Subjects trending', topSubjects.length ? topSubjects.join(', ') : 'General discussion')}
-            </div>
-          `)}
-        </div>
-        <div class="community-feed">
-          ${card('Community Feed', 'A conversation-first feed inspired by study forums and professional networks.', communityPosts)}
-        </div>
-      </div>
-    `;
-  } catch (error) {
-    console.error('Community load error:', error);
-    byId('community-content').innerHTML = `
-      ${card('Community Feed', 'Unable to load community posts right now.', '<p>Please refresh the dashboard or try again later.</p>')}
-    `;
-  }
-}
-
 async function addMaterial() {
   const title = byId("materialTitle").value.trim();
   const desc = byId("materialDesc").value.trim();
@@ -3138,6 +3327,29 @@ async function addMaterial() {
 
   if (!title || !subject) {
     alert("Please fill in title and subject");
+    return;
+  }
+
+  if (isDemo) {
+    const materials = getDemoStudyMaterials();
+    materials.unshift({
+      id: Date.now(),
+      title,
+      description: desc,
+      subject,
+      type,
+      date: new Date().toISOString().split('T')[0],
+      file_url: file ? `demo://${file.name}` : ''
+    });
+    saveDemoStudyMaterials(materials);
+
+    byId("materialTitle").value = "";
+    byId("materialDesc").value = "";
+    byId("materialSubject").value = "";
+    byId("materialType").value = "notes";
+    if (fileInput) fileInput.value = '';
+
+    loadDashboard();
     return;
   }
 
@@ -3178,6 +3390,13 @@ async function addMaterial() {
 
 async function deleteMaterial(materialId) {
   if (!materialId) return;
+
+  if (isDemo) {
+    const materials = getDemoStudyMaterials().filter((item) => item.id !== materialId);
+    saveDemoStudyMaterials(materials);
+    loadDashboard();
+    return;
+  }
 
   try {
     const response = await fetch(`${API_BASE_URL}/api/study-materials/${materialId}`, {
@@ -3532,24 +3751,27 @@ function renderProfile(data) {
 
 async function loadProfile() {
   try {
-    const response = await fetch(`${API_BASE_URL}/api/profile`, {
-      headers: { 'Authorization': `Bearer ${token}` }
-    });
-    
-    if (response.ok) {
-      const profileData = await response.json();
-      
-      // Update form fields with real data
+    const profileData = isDemo ? getDemoProfile() : null;
+    if (!isDemo) {
+      const response = await fetch(`${API_BASE_URL}/api/profile`, {
+        headers: { 'Authorization': `Bearer ${token}` }
+      });
+      if (response.ok) {
+        profileData = await response.json();
+      }
+    }
+
+    if (profileData) {
       byId('profileName').value = profileData.name || '';
       byId('profileUsername').value = profileData.username || '';
       byId('profileGrade').value = profileData.grade_class || '';
       byId('profileSubjects').value = (profileData.subjects || []).join(', ');
-      byId('profileGrades').value = JSON.stringify(profileData.grades || {}, null, 2);
+      byId('profileGrades').value = JSON.stringify(profileData.current_grades || profileData.grades || {}, null, 2);
       
       if (profileData.goals) {
         byId('profileExamDate').value = profileData.goals.examDate || '';
-        byId('profileTargetGrade').value = profileData.goals.targetGrade || 85;
-        byId('profileStudyHours').value = profileData.goals.dailyStudyHours || 3;
+        byId('profileTargetGrade').value = profileData.goals.targetGrade || profileData.goals.target_grade || 85;
+        byId('profileStudyHours').value = profileData.goals.dailyStudyHours || profileData.goals.daily_study_hours || 3;
       }
     }
   } catch (error) {
@@ -3559,16 +3781,24 @@ async function loadProfile() {
 
 async function saveProfile() {
   const profileData = {
+    name: byId('profileName').value.trim(),
     username: byId('profileUsername').value.trim(),
-    gradeClass: byId('profileGrade').value.trim(),
+    grade_class: byId('profileGrade').value.trim(),
     subjects: byId('profileSubjects').value.split(',').map(s => s.trim()).filter(s => s),
-    grades: JSON.parse(byId('profileGrades').value || '{}'),
+    current_grades: JSON.parse(byId('profileGrades').value || '{}'),
     goals: {
       examDate: byId('profileExamDate').value,
       targetGrade: parseInt(byId('profileTargetGrade').value) || 85,
       dailyStudyHours: parseInt(byId('profileStudyHours').value) || 3
     }
   };
+
+  if (isDemo) {
+    saveDemoProfile(profileData);
+    alert('Profile updated successfully!');
+    loadDashboard();
+    return;
+  }
 
   try {
     const response = await fetch(`${API_BASE_URL}/api/profile/update`, {
@@ -3583,7 +3813,6 @@ async function saveProfile() {
     const result = await response.json();
     if (response.ok) {
       alert('Profile updated successfully!');
-      // Reload dashboard to reflect changes
       loadDashboard();
     } else {
       alert('Error updating profile: ' + result.error);
@@ -3645,13 +3874,34 @@ function hideLoading() {
 
 async function loadDashboard() {
   try {
+    let data;
     console.log('Dashboard loading... Token present:', !!token);
     
     // If demo token is present, render with mock dashboard data
     if (token === "demo_token") {
       console.log('Loading demo dashboard');
-      const savedAssignments = JSON.parse(localStorage.getItem('demo_assignments') || 'null');
-      data = { ...demoDashboardData, assignments: savedAssignments || demoDashboardData.assignments };
+      const savedAssignments = getDemoAssignments();
+      const savedMaterials = getDemoStudyMaterials();
+      const savedCommunity = getDemoCommunityPosts();
+      const savedTimetable = getDemoTimetableEntries();
+      const savedWellness = getDemoWellnessState();
+      const savedProfile = getDemoProfile();
+      const heroData = { ...demoDashboardData.hero, name: savedProfile.username || savedProfile.name || demoDashboardData.hero.name };
+      data = {
+        ...demoDashboardData,
+        ...savedProfile,
+        hero: heroData,
+        goals: savedProfile.goals,
+        grades: savedProfile.current_grades,
+        subjects: savedProfile.subjects,
+        assignments: savedAssignments,
+        study_materials: savedMaterials,
+        community_posts: savedCommunity,
+        timetable: savedTimetable,
+        wellness: savedWellness,
+        knowledge_map: demoKnowledgeMap,
+        recommendations: demoRecommendations
+      };
       userData = data;
       userSubjects = data.subjects || [];
       todayStudyMinutes = data.hero?.today_study_time || 0;
@@ -3687,7 +3937,6 @@ async function loadDashboard() {
     
     console.log('Dashboard response status:', response.status);
     
-    let data;
     if (response.ok) {
       data = await response.json();
       console.log('Dashboard data received:', data);
@@ -3823,50 +4072,71 @@ function initTheme() {
   setTheme(storedTheme);
 }
 
-if (themeToggle) {
-  themeToggle.addEventListener('click', () => {
-    const nextTheme = document.body.classList.contains('dark') ? 'light' : 'dark';
-    setTheme(nextTheme);
-  });
+function showStartupError(error) {
+  console.error('Dashboard startup error:', error);
+  const loading = document.getElementById("loading");
+  if (!loading) return;
+  loading.innerHTML = `
+    <div style="text-align: center;">
+      <div style="font-size: 18px; font-weight: bold; margin-bottom: 10px;">Dashboard Startup Error</div>
+      <div style="color: #666; margin-bottom: 20px;">${error.message || 'The dashboard could not finish booting.'}</div>
+      <button onclick="window.location.reload()" style="background: #3b82f6; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer;">Refresh Page</button>
+    </div>
+  `;
 }
 
-document.getElementById("sidebarToggle").addEventListener("click", () => {
-  const app = document.querySelector(".app");
-  const sidebar = document.getElementById("mainSidebar");
-  sidebar.classList.toggle("collapsed");
-  const isCollapsed = sidebar.classList.contains("collapsed");
-  if (app) {
-    app.classList.toggle("sidebar-collapsed", isCollapsed);
-  }
-  document.getElementById("sidebarToggle").textContent = isCollapsed ? "Expand menu" : "Collapse menu";
-});
-
-initTheme();
-
-document.getElementById("logoutButton").addEventListener("click", async () => {
-  const savedToken = localStorage.getItem("clutchmate_token");
-  localStorage.removeItem("clutchmate_token");
-
+function initializeDashboardApp() {
   try {
-    await fetch(`${API_BASE_URL}/auth/logout`, {
-      method: "POST",
-      headers: { 
-        "Content-Type": "application/json",
-        "Authorization": `Bearer ${savedToken}`
-      }
-    });
+    if (themeToggle) {
+      themeToggle.addEventListener('click', () => {
+        const nextTheme = document.body.classList.contains('dark') ? 'light' : 'dark';
+        setTheme(nextTheme);
+      });
+    }
+
+    const sidebarToggle = document.getElementById("sidebarToggle");
+    if (sidebarToggle) {
+      sidebarToggle.addEventListener("click", () => {
+        const app = document.querySelector(".app");
+        const sidebar = document.getElementById("mainSidebar");
+        if (!sidebar) return;
+        sidebar.classList.toggle("collapsed");
+        const isCollapsed = sidebar.classList.contains("collapsed");
+        if (app) {
+          app.classList.toggle("sidebar-collapsed", isCollapsed);
+        }
+        sidebarToggle.textContent = isCollapsed ? "Expand menu" : "Collapse menu";
+      });
+    }
+
+    initTheme();
+
+    const logoutButton = document.getElementById("logoutButton");
+    if (logoutButton) {
+      logoutButton.addEventListener("click", () => {
+        localStorage.removeItem("clutchmate_token");
+        localStorage.removeItem("clutchmate_user");
+        window.location.href = "login2.html";
+      });
+    }
+
+    try {
+      requestNotificationPermission();
+      scheduleAllAlarms();
+    } catch (error) {
+      console.warn('Optional dashboard startup step failed:', error);
+    }
+
+    loadDashboard();
   } catch (error) {
-    console.log("Logout request failed, but proceeding with local logout");
+    showStartupError(error);
   }
+}
 
-  window.location.href = "login2.html";
-});
-
-requestNotificationPermission();
-scheduleAllAlarms();
-loadDashboard();
+initializeDashboardApp();
 </script>
 </body>
 </html>
     
+
 
